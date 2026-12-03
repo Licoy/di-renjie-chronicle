@@ -1,0 +1,2209 @@
+/* ==========================================================================
+   《狄仁杰的一生》 — 盛唐墨金 · 梁公长卷
+   Palette: Ink Obsidian, Xuan Parchment, Cinnabar Seal, Antique Gold, Celadon
+   ========================================================================== */
+
+:root {
+  --ink-void: #0d0f13;
+  --ink-deep: #14171d;
+  --ink-panel: rgba(18, 21, 27, 0.88);
+  --ink-panel-solid: #15181f;
+  --ink-panel-hover: rgba(26, 30, 38, 0.94);
+  --ink-border: rgba(201, 166, 96, 0.22);
+  --ink-border-strong: rgba(201, 166, 96, 0.48);
+
+  --parchment: #efe7d6;
+  --parchment-muted: #cfc3ac;
+  --parchment-dim: #a39883;
+
+  --gold: #c9a660;
+  --gold-soft: rgba(201, 166, 96, 0.13);
+  --cinnabar: #b83b2a;
+  --cinnabar-ink: #dc614e;
+  --cinnabar-soft: rgba(184, 59, 42, 0.16);
+  --celadon: #5c7c76;
+  --celadon-ink: #88aba4;
+  --celadon-soft: rgba(92, 124, 118, 0.18);
+
+  --era-accent: #c9a660;
+
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "FangSong", "Kaiti SC", "BiauKai", Georgia, serif;
+  --font-calligraphy: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "BiauKai", "Noto Serif SC", serif;
+
+  --header-height: 68px;
+  --container-max: 1180px;
+  --radius-sharp: 2px;
+  --ease-scroll: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ink-void);
+  color: var(--parchment);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ink-void);
+  color: var(--parchment);
+  font-family: var(--font-serif);
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: rgba(184, 59, 42, 0.42);
+  color: var(--parchment);
+}
+
+img,
+svg,
+canvas {
+  display: block;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Fixed 3D Canvas Background & Subtle Vignette
+   ========================================================================== */
+
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 76% 68% at 50% 42%,
+    rgba(13, 15, 19, 0.16) 0%,
+    rgba(13, 15, 19, 0.56) 62%,
+    rgba(13, 15, 19, 0.84) 100%
+  );
+}
+
+/* ==========================================================================
+   Shared Layout & Classical Tang Frame Motif
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.section {
+  padding: 108px 0;
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 24px;
+  margin-bottom: 42px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.section-title-group {
+  max-width: 660px;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  color: var(--parchment);
+}
+
+.section-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--parchment-muted);
+  line-height: 1.8;
+}
+
+.tang-frame {
+  position: relative;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+}
+
+.tang-frame::before,
+.tang-frame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tang-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid var(--gold);
+  border-left: 1.5px solid var(--gold);
+}
+
+.tang-frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+}
+
+.icon-inline {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* Gentle Reveal Animation (Progressive Enhancement) */
+.js-enhanced .reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.65s var(--ease-scroll), transform 0.65s var(--ease-scroll);
+}
+
+.js-enhanced .reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Minimal Floating Top Navigation
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--header-height);
+  background-color: rgba(13, 15, 19, 0.72);
+  border-bottom: 1px solid rgba(201, 166, 96, 0.12);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.site-header.is-scrolled {
+  background-color: rgba(13, 15, 19, 0.94);
+  border-bottom-color: var(--ink-border);
+}
+
+.header-inner {
+  max-width: var(--container-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.brand-seal {
+  transition: transform 0.3s var(--ease-scroll);
+}
+
+.brand:hover .brand-seal {
+  transform: scale(1.04);
+}
+
+.brand-title {
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--parchment);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-link {
+  position: relative;
+  padding: 6px 2px;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--parchment-muted);
+  transition: color 0.25s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: var(--cinnabar-ink);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-scroll);
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--parchment);
+}
+
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.render-mode-tag {
+  padding: 3px 9px;
+  border: 1px solid rgba(201, 166, 96, 0.24);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--parchment-dim);
+  white-space: nowrap;
+}
+
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  background: transparent;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--parchment-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.motion-toggle:hover {
+  border-color: var(--gold);
+  color: var(--parchment);
+  background-color: var(--gold-soft);
+}
+
+.motion-toggle[aria-pressed="false"] {
+  border-color: rgba(163, 152, 131, 0.35);
+  color: var(--parchment-dim);
+}
+
+.mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  color: var(--parchment);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Right Side Vertical Progress Rail (Six Life Chapters)
+   ========================================================================== */
+
+.chapter-rail {
+  position: fixed;
+  top: 50%;
+  right: 22px;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+}
+
+.chapter-rail-line {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 6px;
+  width: 1px;
+  background-color: rgba(201, 166, 96, 0.22);
+  pointer-events: none;
+}
+
+.chapter-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chapter-rail-item {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chapter-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--parchment-dim);
+  transition: color 0.25s ease;
+}
+
+.chapter-rail-label {
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
+  white-space: nowrap;
+  pointer-events: none;
+  background-color: rgba(13, 15, 19, 0.84);
+  padding: 2px 7px;
+  border: 1px solid rgba(201, 166, 96, 0.2);
+}
+
+.chapter-rail-btn:hover .chapter-rail-label,
+.chapter-rail-btn:focus-visible .chapter-rail-label,
+.chapter-rail-btn.is-active .chapter-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.chapter-rail-btn.is-active .chapter-rail-label {
+  color: var(--parchment);
+  border-color: var(--ink-border-strong);
+}
+
+.chapter-rail-mark {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chapter-rail-mark::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--gold);
+  background-color: var(--ink-void);
+  transform: rotate(45deg);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.chapter-rail-btn:hover .chapter-rail-mark::before {
+  background-color: var(--gold);
+}
+
+.chapter-rail-btn.is-active .chapter-rail-mark::before {
+  background-color: var(--cinnabar);
+  border-color: var(--parchment);
+  transform: rotate(45deg) scale(1.22);
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--header-height) + 42px) 0 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: crosshair;
+}
+
+.hero-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-ink-ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border: 1px solid rgba(201, 166, 96, 0.58);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: heroRippleExpand 1.15s var(--ease-scroll) forwards;
+}
+
+@keyframes heroRippleExpand {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(15);
+  }
+}
+
+.hero-grid {
+  margin-top: auto;
+  margin-bottom: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 56px;
+}
+
+.hero-primary {
+  max-width: 700px;
+  cursor: default;
+}
+
+.hero-meta-line {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+}
+
+.hero-title {
+  margin: 0 0 18px;
+  font-size: clamp(2.65rem, 5.8vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.18;
+  color: var(--parchment);
+}
+
+.hero-subtitle {
+  margin: 0 0 34px;
+  font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+  letter-spacing: 0.14em;
+  color: var(--parchment-muted);
+}
+
+.hero-quote {
+  margin: 0 0 38px;
+  padding: 20px 0;
+  border-top: 1px solid var(--ink-border);
+  border-bottom: 1px solid var(--ink-border);
+  max-width: 560px;
+}
+
+.hero-quote-text {
+  margin: 0 0 10px;
+  font-size: 1.12rem;
+  letter-spacing: 0.08em;
+  line-height: 1.85;
+  color: var(--parchment);
+}
+
+.hero-quote-source {
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  color: var(--parchment-dim);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 26px;
+  border-radius: var(--radius-sharp);
+  font-size: 0.96rem;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-primary {
+  background-color: var(--cinnabar);
+  border: 1px solid #d15847;
+  color: #f8f1e5;
+}
+
+.btn-primary:hover {
+  background-color: #c84432;
+  border-color: var(--gold);
+}
+
+.btn-secondary {
+  background-color: rgba(18, 21, 27, 0.72);
+  border: 1px solid var(--ink-border-strong);
+  color: var(--parchment);
+}
+
+.btn-secondary:hover {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.hero-colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 18px;
+  border-left: 1px solid rgba(201, 166, 96, 0.18);
+  cursor: default;
+}
+
+.vertical-script {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 0.96rem;
+  letter-spacing: 0.34em;
+  line-height: 1.7;
+  color: var(--parchment-muted);
+}
+
+.seal-stamp {
+  flex-shrink: 0;
+}
+
+.hero-footer-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+  pointer-events: none;
+}
+
+.interaction-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  color: var(--parchment-dim);
+  text-align: center;
+}
+
+.scroll-hairline {
+  width: 1px;
+  height: 36px;
+  background-color: var(--gold);
+  opacity: 0.45;
+}
+
+/* ==========================================================================
+   Section 1: 生平六幕 (Scroll-Synced Biography Timeline)
+   ========================================================================== */
+
+.section-atmosphere {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 14px;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--ink-border);
+  white-space: nowrap;
+}
+
+.atmosphere-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--parchment-dim);
+}
+
+.atmosphere-value {
+  font-size: 0.92rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.era-switcher-bar {
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 42px;
+  background-color: rgba(14, 17, 22, 0.95);
+  border: 1px solid var(--ink-border);
+}
+
+.era-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sharp);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.era-tab:hover {
+  background-color: var(--gold-soft);
+  border-color: var(--ink-border);
+}
+
+.era-tab.is-active {
+  background-color: rgba(184, 59, 42, 0.14);
+  border-color: var(--cinnabar);
+}
+
+.era-tab-index {
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.era-tab.is-active .era-tab-index {
+  color: var(--cinnabar-ink);
+}
+
+.era-tab-title {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--parchment);
+  line-height: 1.35;
+}
+
+.era-scroll-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.era-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 36px;
+  padding: 38px 40px;
+  overflow: hidden;
+  transition: border-color 0.35s ease, background-color 0.35s ease;
+  scroll-margin-top: calc(var(--header-height) + 92px);
+}
+
+.era-chapter.is-active {
+  border-color: var(--ink-border-strong);
+  background-color: rgba(21, 25, 32, 0.92);
+}
+
+.era-watermark {
+  position: absolute;
+  top: 10px;
+  right: 26px;
+  font-family: var(--font-calligraphy);
+  font-size: clamp(6.5rem, 11vw, 9.5rem);
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.065;
+  pointer-events: none;
+  user-select: none;
+}
+
+.era-spine {
+  position: relative;
+  padding-right: 26px;
+  border-right: 1px solid var(--ink-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.era-period {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.era-age {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--parchment-dim);
+  letter-spacing: 0.08em;
+}
+
+.era-meta-row {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 166, 96, 0.14);
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--parchment-muted);
+}
+
+.era-meta-row dt {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--parchment-dim);
+  margin-top: 10px;
+}
+
+.era-meta-row dt:first-child {
+  margin-top: 0;
+}
+
+.era-meta-row dd {
+  margin: 2px 0 0;
+  color: var(--parchment);
+}
+
+.era-body {
+  position: relative;
+  z-index: 1;
+  max-width: 68ch;
+}
+
+.era-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.era-index {
+  display: inline-block;
+  padding: 2px 9px;
+  background-color: var(--cinnabar-soft);
+  border: 1px solid rgba(184, 59, 42, 0.45);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--cinnabar-ink);
+}
+
+.era-subtitle {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--parchment-dim);
+}
+
+.era-title {
+  margin: 0 0 16px;
+  font-size: clamp(1.42rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  color: var(--parchment);
+}
+
+.era-summary {
+  margin: 0 0 20px;
+  font-size: 1.03rem;
+  color: var(--parchment);
+  line-height: 1.85;
+}
+
+.era-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.era-paragraphs p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.95;
+  color: var(--parchment-muted);
+}
+
+.era-highlight {
+  margin: 0 0 22px;
+  padding: 15px 18px;
+  background-color: rgba(201, 166, 96, 0.06);
+  border: 1px solid rgba(201, 166, 96, 0.24);
+}
+
+.era-highlight-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.era-highlight-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--parchment);
+}
+
+.era-quote {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(201, 166, 96, 0.16);
+}
+
+.era-quote-text {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: var(--parchment);
+  letter-spacing: 0.04em;
+}
+
+.era-quote-source {
+  font-size: 0.82rem;
+  color: var(--parchment-dim);
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================================================
+   Section 2: 仕途舆图 (Interactive Tang Career Journey SVG Map)
+   ========================================================================== */
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.map-stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tang-map-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 620;
+  background-color: #101319;
+}
+
+.map-route-ghost {
+  fill: none;
+  stroke: rgba(201, 166, 96, 0.26);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+
+.map-route-active {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.75s var(--ease-scroll);
+}
+
+.map-node {
+  cursor: pointer;
+}
+
+.map-node:focus {
+  outline: none;
+}
+
+.map-node-ring {
+  fill: rgba(13, 15, 19, 0.85);
+  stroke: rgba(201, 166, 96, 0.56);
+  stroke-width: 1.4;
+  transition: r 0.25s ease, stroke 0.25s ease, stroke-width 0.25s ease, fill 0.25s ease;
+}
+
+.map-node-core {
+  fill: var(--gold);
+  transition: fill 0.25s ease, r 0.25s ease;
+}
+
+.map-node.is-visited .map-node-ring {
+  stroke: var(--gold);
+}
+
+.map-node.is-active .map-node-ring {
+  fill: rgba(184, 59, 42, 0.24);
+  stroke: var(--cinnabar-ink);
+  stroke-width: 2;
+}
+
+.map-node.is-active .map-node-core {
+  fill: var(--cinnabar);
+}
+
+.map-node:hover .map-node-ring,
+.map-node:focus-visible .map-node-ring {
+  stroke: var(--parchment);
+  stroke-width: 2;
+}
+
+.map-node-order {
+  fill: var(--ink-void);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-node.is-active .map-node-order {
+  fill: var(--parchment);
+}
+
+.map-node-label {
+  fill: var(--parchment-muted);
+  font-size: 13px;
+  font-family: var(--font-serif);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: fill 0.22s ease;
+}
+
+.map-node.is-active .map-node-label,
+.map-node:hover .map-node-label {
+  fill: var(--parchment);
+  font-weight: 600;
+}
+
+.map-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--ink-border);
+  background-color: rgba(15, 18, 24, 0.92);
+}
+
+.map-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  background-color: rgba(20, 23, 29, 0.92);
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: var(--parchment-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--parchment);
+  background-color: var(--gold-soft);
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ctrl-btn-accent {
+  border-color: rgba(184, 59, 42, 0.62);
+  color: var(--parchment);
+  background-color: rgba(184, 59, 42, 0.16);
+}
+
+.ctrl-btn-accent:hover:not(:disabled),
+.ctrl-btn-accent.is-playing {
+  background-color: var(--cinnabar);
+  border-color: #d65f4e;
+  color: #f9f2e7;
+}
+
+.map-progress-text {
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.map-dossier {
+  padding: 30px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dossier-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.dossier-order {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 9px;
+  border: 1px solid rgba(184, 59, 42, 0.5);
+  background-color: var(--cinnabar-soft);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: var(--cinnabar-ink);
+}
+
+.dossier-title {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--parchment);
+}
+
+.dossier-modern {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--parchment-dim);
+}
+
+.dossier-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(201, 166, 96, 0.14);
+}
+
+.dossier-meta-item dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--parchment-dim);
+  margin-bottom: 4px;
+}
+
+.dossier-meta-item dd {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--gold);
+}
+
+.dossier-desc {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.95;
+  color: var(--parchment-muted);
+  flex: 1;
+}
+
+.dossier-action {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Section 3: 断狱与风骨 (Famous Anecdotes & Judgments)
+   ========================================================================== */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  min-height: 36px;
+  padding: 0 15px;
+  background-color: transparent;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--parchment-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--gold);
+  color: var(--parchment);
+}
+
+.filter-btn.is-active {
+  background-color: var(--cinnabar);
+  border-color: #d65f4e;
+  color: #f9f2e7;
+}
+
+.cases-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.38fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.case-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.case-item {
+  width: 100%;
+  padding: 18px 20px;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.24s ease, background-color 0.24s ease;
+}
+
+.case-item:hover {
+  background-color: var(--ink-panel-hover);
+  border-color: var(--ink-border-strong);
+}
+
+.case-item.is-active {
+  background-color: rgba(24, 28, 36, 0.96);
+  border-color: var(--cinnabar);
+}
+
+.case-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.case-item-year {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.case-item-tag {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  padding: 1px 7px;
+  border: 1px solid rgba(201, 166, 96, 0.26);
+  color: var(--parchment-dim);
+}
+
+.case-item.is-active .case-item-tag {
+  border-color: rgba(184, 59, 42, 0.55);
+  color: var(--cinnabar-ink);
+}
+
+.case-item-title {
+  margin: 0 0 5px;
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--parchment);
+  line-height: 1.45;
+}
+
+.case-item-place {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--parchment-dim);
+}
+
+.case-dossier {
+  padding: 36px 38px;
+}
+
+.case-dossier-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.case-dossier-meta {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.case-dossier-title {
+  margin: 0;
+  font-size: clamp(1.38rem, 2.1vw, 1.72rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--parchment);
+  line-height: 1.35;
+}
+
+.case-dossier-seal {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border: 1.5px solid var(--cinnabar);
+  color: var(--cinnabar-ink);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  line-height: 1.1;
+}
+
+.case-dossier-summary {
+  margin: 0 0 24px;
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--parchment);
+}
+
+.case-dossier-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.case-section-block {
+  padding-top: 16px;
+  border-top: 1px solid rgba(201, 166, 96, 0.14);
+}
+
+.case-section-heading {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.case-section-body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.92;
+  color: var(--parchment-muted);
+}
+
+.case-dossier-quote {
+  margin: 0;
+  padding: 16px 20px;
+  background-color: rgba(201, 166, 96, 0.05);
+  border: 1px solid rgba(201, 166, 96, 0.22);
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: var(--parchment);
+}
+
+.case-dossier-quote-text,
+.figure-quote-text {
+  margin: 0;
+}
+
+.case-dossier-quote .era-quote-source,
+.figure-quote .era-quote-source {
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Section 4: 大唐器物 · 三维赏鉴 (Interactive 3D Relic Showcase)
+   ========================================================================== */
+
+.artifacts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.artifact-stage {
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(15, 18, 24, 0.92);
+}
+
+.artifact-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--ink-border);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--parchment-dim);
+}
+
+.stage-hint {
+  color: var(--gold);
+}
+
+.artifact-canvas-box {
+  position: relative;
+  width: 100%;
+  min-height: 430px;
+  flex: 1;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(201, 166, 96, 0.1) 0%,
+    rgba(16, 19, 25, 0.92) 66%,
+    #0e1116 100%
+  );
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.artifact-canvas-box:active {
+  cursor: grabbing;
+}
+
+#artifact-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.artifact-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--ink-border);
+}
+
+.artifact-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.artifact-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.artifact-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 16px;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.artifact-tab:hover {
+  border-color: var(--gold);
+  background-color: var(--ink-panel-hover);
+}
+
+.artifact-tab.is-active {
+  border-color: var(--cinnabar);
+  background-color: rgba(184, 59, 42, 0.14);
+}
+
+.artifact-tab-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--parchment);
+}
+
+.artifact-tab-sub {
+  font-size: 0.78rem;
+  color: var(--parchment-dim);
+}
+
+.artifact-detail {
+  padding: 28px 30px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.artifact-detail-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.artifact-detail-title {
+  margin: 0 0 4px;
+  font-size: 1.48rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--parchment);
+}
+
+.artifact-detail-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.artifact-meta-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(201, 166, 96, 0.14);
+}
+
+.artifact-meta-pair dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--parchment-dim);
+  margin-bottom: 3px;
+}
+
+.artifact-meta-pair dd {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--parchment);
+  line-height: 1.55;
+}
+
+.artifact-description {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.9;
+  color: var(--parchment-muted);
+}
+
+.artifact-inscription {
+  margin-top: auto;
+  padding: 15px 18px;
+  background-color: rgba(13, 15, 19, 0.65);
+  border: 1px solid rgba(201, 166, 96, 0.24);
+}
+
+.artifact-inscription-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.artifact-inscription-text {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  line-height: 1.8;
+  color: var(--parchment);
+}
+
+/* ==========================================================================
+   Section 5: 庙堂风云 · 人物谱 (Court Relationships)
+   ========================================================================== */
+
+.figures-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.figures-diagram-wrap {
+  padding: 20px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.figures-orbit-svg {
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+}
+
+.orbit-edge {
+  transition: stroke-opacity 0.28s ease, stroke-width 0.28s ease;
+}
+
+.edge-monarch {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  stroke-opacity: 0.55;
+}
+
+.edge-ally {
+  stroke: var(--celadon-ink);
+  stroke-width: 1.4;
+  stroke-opacity: 0.55;
+}
+
+.edge-protege {
+  stroke: var(--parchment-muted);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
+  stroke-opacity: 0.5;
+}
+
+.edge-rival {
+  stroke: var(--cinnabar-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.6;
+}
+
+.orbit-edge.is-active {
+  stroke-width: 2.3;
+  stroke-opacity: 0.98;
+}
+
+.orbit-edge.is-dimmed {
+  stroke-opacity: 0.14;
+}
+
+.orbit-node {
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.orbit-node:focus {
+  outline: none;
+}
+
+.orbit-node.is-dimmed {
+  opacity: 0.26;
+}
+
+.orbit-node-circle {
+  fill: #14171d;
+  stroke-width: 1.4;
+  transition: fill 0.25s ease, stroke-width 0.25s ease;
+}
+
+.node-monarch .orbit-node-circle {
+  stroke: var(--gold);
+}
+
+.node-ally .orbit-node-circle {
+  stroke: var(--celadon-ink);
+}
+
+.node-protege .orbit-node-circle {
+  stroke: var(--parchment-muted);
+}
+
+.node-rival .orbit-node-circle {
+  stroke: var(--cinnabar-ink);
+}
+
+.orbit-node.is-active .orbit-node-circle {
+  fill: #241b1a;
+  stroke: var(--parchment);
+  stroke-width: 2.2;
+}
+
+.orbit-node:hover .orbit-node-circle,
+.orbit-node:focus-visible .orbit-node-circle {
+  fill: #1f242e;
+  stroke-width: 2;
+}
+
+.orbit-node-name {
+  fill: var(--parchment);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-serif);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.orbit-node-name-long {
+  font-size: 11px;
+}
+
+.orbit-node-role {
+  fill: var(--parchment-dim);
+  font-size: 9.5px;
+  font-family: var(--font-serif);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.orbit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 166, 96, 0.14);
+  font-size: 0.78rem;
+  color: var(--parchment-dim);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top-width: 2px;
+}
+
+.swatch-monarch {
+  border-top-style: solid;
+  border-top-color: var(--gold);
+}
+
+.swatch-ally {
+  border-top-style: solid;
+  border-top-color: var(--celadon-ink);
+}
+
+.swatch-protege {
+  border-top-style: dashed;
+  border-top-color: var(--parchment-muted);
+}
+
+.swatch-rival {
+  border-top-style: dotted;
+  border-top-color: var(--cinnabar-ink);
+}
+
+.figure-quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.quick-figure-btn {
+  padding: 5px 11px;
+  background-color: transparent;
+  border: 1px solid rgba(201, 166, 96, 0.2);
+  border-radius: var(--radius-sharp);
+  font-size: 0.8rem;
+  color: var(--parchment-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.quick-figure-btn:hover {
+  border-color: var(--gold);
+  color: var(--parchment);
+}
+
+.quick-figure-btn.is-active {
+  background-color: var(--cinnabar-soft);
+  border-color: var(--cinnabar);
+  color: var(--parchment);
+}
+
+.figure-detail {
+  padding: 32px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.figure-detail-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.figure-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.figure-detail-name {
+  margin: 0;
+  font-size: 1.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--parchment);
+}
+
+.figure-stance-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--ink-border);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.stance-monarch {
+  border-color: rgba(201, 166, 96, 0.55);
+  color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.stance-ally {
+  border-color: rgba(92, 124, 118, 0.65);
+  color: var(--celadon-ink);
+  background-color: var(--celadon-soft);
+}
+
+.stance-protege {
+  border-color: rgba(207, 195, 172, 0.42);
+  color: var(--parchment);
+  background-color: rgba(207, 195, 172, 0.08);
+}
+
+.stance-rival {
+  border-color: rgba(184, 59, 42, 0.6);
+  color: var(--cinnabar-ink);
+  background-color: var(--cinnabar-soft);
+}
+
+.figure-detail-years {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--parchment-dim);
+}
+
+.figure-detail-title {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--gold);
+}
+
+.figure-relation-line {
+  margin: 0;
+  padding: 10px 14px;
+  background-color: rgba(201, 166, 96, 0.06);
+  border: 1px solid rgba(201, 166, 96, 0.2);
+  font-size: 0.9rem;
+  color: var(--parchment);
+}
+
+.figure-block {
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 166, 96, 0.14);
+}
+
+.figure-block-label {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.figure-block-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--parchment-muted);
+}
+
+.figure-quote {
+  margin: auto 0 0;
+  padding: 15px 18px;
+  background-color: rgba(13, 15, 19, 0.62);
+  border: 1px solid rgba(201, 166, 96, 0.2);
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: var(--parchment);
+}
+
+/* ==========================================================================
+   Section 6: 千秋评说 (Historical Appraisals & Colophon)
+   ========================================================================== */
+
+.appraisal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.appraisal-card {
+  padding: 34px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.appraisal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.appraisal-author {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.appraisal-work {
+  font-size: 0.84rem;
+  color: var(--parchment-dim);
+  letter-spacing: 0.06em;
+}
+
+.appraisal-original {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.95;
+  letter-spacing: 0.06em;
+  color: var(--parchment);
+}
+
+.appraisal-divider {
+  width: 44px;
+  height: 1px;
+  background-color: var(--cinnabar);
+}
+
+.appraisal-note {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.88;
+  color: var(--parchment-muted);
+}
+
+/* ==========================================================================
+   Footer Colophon
+   ========================================================================== */
+
+.site-footer {
+  border-top: 1px solid var(--ink-border);
+  background-color: rgba(13, 15, 19, 0.94);
+  padding: 44px 0 54px;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.footer-colophon {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.footer-title {
+  margin: 0 0 6px;
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.footer-epitaph {
+  margin: 0 0 8px;
+  max-width: 64ch;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: var(--parchment-muted);
+}
+
+.footer-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--parchment-dim);
+  letter-spacing: 0.05em;
+}
+
+.back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--radius-sharp);
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
+  color: var(--parchment-muted);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.back-to-top:hover {
+  border-color: var(--gold);
+  color: var(--parchment);
+  background-color: var(--gold-soft);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1240px) {
+  .chapter-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  .era-switcher-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .map-layout,
+  .cases-layout,
+  .artifacts-layout,
+  .figures-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .artifact-canvas-box {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 860px) {
+  .site-nav {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 24px 18px;
+    background-color: rgba(13, 15, 19, 0.98);
+    border-bottom: 1px solid var(--ink-border);
+    transform: translateY(-12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
+  }
+
+  .site-nav.is-open {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .nav-link {
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(201, 166, 96, 0.1);
+    font-size: 0.96rem;
+  }
+
+  .nav-link:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-colophon {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(201, 166, 96, 0.18);
+  }
+
+  .vertical-script {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0.14em;
+    font-size: 0.88rem;
+  }
+
+  .era-chapter {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 28px 24px;
+  }
+
+  .era-spine {
+    padding-right: 0;
+    padding-bottom: 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ink-border);
+  }
+
+  .appraisal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .container,
+  .header-inner {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .section {
+    padding: 76px 0;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .render-mode-tag {
+    display: none;
+  }
+
+  .era-switcher-bar {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .era-tab {
+    flex: 0 0 154px;
+  }
+
+  .case-dossier,
+  .map-dossier,
+  .artifact-detail,
+  .figure-detail,
+  .appraisal-card {
+    padding: 24px 20px;
+  }
+
+  .artifact-tabs,
+  .artifact-meta-list,
+  .dossier-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .artifact-canvas-box {
+    min-height: 310px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion & User Motion-Pause Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js-enhanced .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .map-route-active,
+  .hero-ink-ripple {
+    transition: none;
+    animation: none;
+  }
+}
+
+.motion-paused .js-enhanced .reveal-item,
+html.motion-paused .reveal-item {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html.motion-paused .map-route-active {
+  transition: none;
+}
